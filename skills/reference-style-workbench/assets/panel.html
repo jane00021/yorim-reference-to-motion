@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>对标视频风格工作台</title>
+<style>
+:root{color-scheme:light;--paper:#f3efe6;--ink:#252019;--accent:#8a4d35;--card:#fffdf8;--line:#d9cebd}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+a{color:inherit;text-underline-offset:.2em}button,textarea{font:inherit;color:inherit}
+button,.action{cursor:pointer;border:1px solid var(--line);border-radius:.45rem;padding:.42rem .72rem;background:var(--card);text-decoration:none}
+button:hover,.action:hover,button:focus-visible,.action:focus-visible{border-color:var(--accent);outline-color:var(--accent)}
+button.primary,.action.primary{background:var(--ink);color:var(--card)}
+header{border-bottom:1px solid var(--line);padding:2.4rem clamp(1.05rem,5vw,5.75rem) 1.6rem;display:flex;gap:1.5rem;justify-content:space-between;align-items:end;flex-wrap:wrap}
+h1{font-size:clamp(2rem,4vw,3.45rem);font-weight:770;line-height:1.04;letter-spacing:-.045em;margin:0;max-width:24ch}
+h2{font-size:1.55rem;letter-spacing:-.025em;margin:0 0 .75rem}
+h3{font-size:1.04rem;line-height:1.35;margin:0 0 .45rem}
+p{margin:.35rem 0 .65rem}.muted,.scope,.figure-label{color:#625745;font-size:.9rem}
+.shell{display:grid;grid-template-columns:minmax(10.5rem,13rem) minmax(0,1fr);max-width:1500px;margin:auto}
+nav{position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto;padding:1.4rem .75rem 1.4rem 1.2rem;border-right:1px solid var(--line)}
+nav a{display:block;padding:.35rem .5rem;text-decoration:none;font-size:.9rem;border-radius:.3rem}
+nav a:hover{background:var(--card)}main{min-width:0;padding:1rem clamp(1rem,3vw,3rem) 3rem}
+section{padding:1.1rem 0 1.3rem;border-bottom:1px solid var(--line);scroll-margin-top:1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.8rem}
+.card{border:1px solid var(--line);background:var(--card);padding:.85rem;border-radius:.52rem;min-width:0;scroll-margin-top:1rem}
+.card:target{outline:2px solid var(--accent)}
+.entry-media{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:.45rem;margin:.6rem 0;align-items:start}
+img,video{display:block;max-width:100%;max-height:27rem;width:100%;object-fit:contain;background:#252019;border-radius:.32rem}
+audio{width:100%;height:2.8rem}figure{margin:0}figcaption{margin:.35rem 0;overflow-wrap:anywhere}
+.buttons,.actions{display:flex;flex-wrap:wrap;gap:.42rem}.jump-list{margin-top:.55rem}
+.chip{display:inline-block;color:var(--accent);font-size:.82rem;margin:0 0 .25rem}
+.sample{display:grid;place-items:center;text-align:center;min-height:5rem;padding:.7rem;border-radius:.3rem;overflow-wrap:anywhere}
+.ref-card video{height:min(41vh,23rem)}.compare{grid-column:1/-1}
+.compare .play label{display:flex;gap:.35rem;align-items:center}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+textarea{width:100%;min-height:5.2rem;resize:vertical;padding:.55rem;border:1px solid var(--line);background:var(--card);border-radius:.35rem}
+.type-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5rem,1fr));gap:.45rem;margin:.45rem 0}
+.type-controls label{display:grid;gap:.2rem;font-size:.82rem}.type-controls input,.type-controls select{width:100%;color:inherit;font:inherit}
+details summary{cursor:pointer}
+@media(max-width:680px){header{align-items:start}.shell{grid-template-columns:1fr}nav{position:relative;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);max-height:none;padding:.55rem .65rem;white-space:nowrap}nav a{flex:none}.pair{gap:.34rem}}
+</style>
+<style id="font-rules"></style>
+</head>
+<body>
+<header><div><h1 id="title"></h1><p class="scope" id="summary"></p></div><div class="actions"><a class="action primary" href="./封面工作台.html">打开封面工作台</a><a class="action" href="#review">提交本版反馈</a></div></header>
+<div class="shell"><nav aria-label="风格目录" id="nav"></nav><main id="main"></main></div>
+<script type="application/json" id="panel-data">@@DATA@@</script>
+<script>
+const data=JSON.parse(document.querySelector('#panel-data').textContent);
+const byId=id=>document.getElementById(id);
+const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n};
+const file=path=>path.split('/').map(encodeURIComponent).join('/');
+const color=(x,fallback)=>/^#[0-9a-f]{3,8}$/i.test(x||'')?x:fallback;
+const allowFamily=x=>/^[\w\u3400-\u9fff -]{1,80}$/u.test(x||'')?x:'';
+const key='reference-style-review:'+data.bundleRevision;
+const checked=new Set();
+let choice={};
+try{choice=JSON.parse(localStorage.getItem(key)||'{}');for(const id of choice.selected||[])checked.add(id)}catch{}
+const typeTrials={...(choice.typeTrials||{})};
+document.title=data.title+' · 风格拆解';
+byId('title').textContent=data.title;
+byId('summary').textContent=data.summary;
+for(const k of ['accent','paper','ink'])if(data.theme?.[k])document.documentElement.style.setProperty('--'+k,color(data.theme[k],'#252019'));
+byId('font-rules').textContent=(data.theme?.fonts||[]).filter(f=>allowFamily(f.family)).map(f=>
+  '@font-face{font-family:"'+f.family+'";src:url("'+file(f.path)+'");font-weight:'+(Number(f.weight)||400)+';font-display:swap;}'
+).join('\n');
+const buttons=(label,fn)=>{const b=node('button',label);b.type='button';b.addEventListener('click',fn);return b};
+const link=(label,url,cls)=>{const a=node('a',label,cls);a.href=url;return a};
+const fmt=value=>{const seconds=Number(value)||0;return String(Math.floor(seconds/60)).padStart(2,'0')+':'+(seconds%60).toFixed(2).padStart(5,'0')};
+function media(item){
+  const figure=node('figure');
+  const player=node(item.kind==='image'?'img':item.kind==='audio'?'audio':'video');
+  player.src=file(item.path);player.setAttribute('aria-label',item.label||'素材');
+  if(player.tagName==='IMG'){player.alt=item.label||'';player.loading='lazy'}
+  else{player.controls=true;player.preload='metadata';player.playsInline=true}
+  figure.append(player);
+  if(item.label)figure.append(node('figcaption',item.label,'figure-label'));
+  return {figure,player};
+}
+const views=new Map();
+let active=null;
+function point(source){
+  const view=views.get(source.ref);
+  if(!view)return;
+  if(active&&active!==view.player)active.pause();
+  active=view.player;
+  view.end=Number.isFinite(source.end)?source.end:null;
+  const play=()=>{view.player.currentTime=source.start||0;view.player.play().catch(()=>{})};
+  document.getElementById(source.ref).scrollIntoView({block:'center'});
+  if(view.player.readyState>=1)play();else view.player.addEventListener('loadedmetadata',play,{once:true});
+}
+function reference(ref){
+  const card=node('article',undefined,'card ref-card');card.id=ref.id;
+  card.append(node('h3',ref.label));
+  const player=media({kind:'video',path:ref.media,label:'参考原片 · '+fmt(ref.duration)});
+  const view={player:player.player,end:null};
+  const stop=(t)=>{if(view.end!==null&&t>=view.end){const end=view.end;view.end=null;player.player.pause();player.player.currentTime=end}};
+  player.player.addEventListener('timeupdate',()=>stop(player.player.currentTime));
+  if(player.player.requestVideoFrameCallback){
+    const onFrame=(_now,frame)=>{stop(frame.mediaTime);player.player.requestVideoFrameCallback(onFrame)};
+    player.player.requestVideoFrameCallback(onFrame);
+  }
+  views.set(ref.id,view);
+  card.append(player.figure,node('p',ref.reviewedScope||'实际观察范围待登记。','scope'));
+  if(ref.url&&/^https?:\/\//i.test(ref.url)){const a=link('参考来源',ref.url);a.target='_blank';a.rel='noopener';card.append(a)}
+  if(ref.sheet){const detail=node('details');detail.append(node('summary','全片定位图 · 每格 '+ref.sheetStep+' 秒'),media({kind:'image',path:ref.sheet,label:'时间从左到右，从上到下。画格序号从 0 起。'}).figure);card.append(detail)}
+  return card;
+}
+function compare(details){
+  const el=node('div',undefined,'compare');
+  const kind=details.kind==='audio'?'audio':'video';
+  const before=media({kind,path:details.before,label:'之前'});
+  const after=media({kind,path:details.after,label:'修订'});
+  const pair=node('div',undefined,'pair');pair.append(before.figure,after.figure);el.append(pair);
+  const jump=node('div',undefined,'buttons');
+  const storeTime=()=>{const t=Math.min(before.player.currentTime,after.player.currentTime);return Number.isFinite(t)?t:0};
+  const playFrom=async (t)=>{
+    for(const p of [before.player,after.player]){p.pause();p.currentTime=t}
+    await Promise.allSettled([before.player.play(),after.player.play()]);
+  };
+  before.player.muted=false;after.player.muted=true;
+  jump.append(buttons('同步播放',()=>playFrom(details.start||0)),buttons('暂停对照',()=>{before.player.pause();after.player.pause()}),
+    buttons('听之前',()=>{const t=storeTime();before.player.muted=false;after.player.muted=true;playFrom(t)}),
+    buttons('听修订',()=>{const t=storeTime();before.player.muted=true;after.player.muted=false;playFrom(t)}));
+  for(const p of details.points||[])jump.append(buttons(p.label,()=>playFrom(p.time)));
+  el.append(jump);return el;
+}
+function typeSample(item,box){
+  const original=item.sample,state={...original,...typeTrials[item.id]};
+  const demo=node('div',state.text||'字幕样张','sample');
+  const ranges={
+    size:[12,52,1,24],spacing:[-3,8,.1,0],strokeWidth:[0,4,.1,state.stroke ? .7 : 0],
+    shadowOpacity:[0,100,1,0],shadowBlur:[0,12,.1,0],shadowX:[-12,12,.1,0],shadowY:[-12,12,.1,0],
+  };
+  function number(name){
+    const [min,max,,initial]=ranges[name],value=Number(state[name]??initial);
+    return Number.isFinite(value)?Math.max(min,Math.min(max,value)):initial;
+  }
+  function paint(){
+    const family=allowFamily(state.family);
+    demo.style.color=color(state.fill,'#252019');demo.style.background=color(state.background,'#efe5d5');
+    demo.style.fontFamily=family?'"'+family+'",sans-serif':'sans-serif';demo.style.fontWeight=state.weight||600;
+    demo.style.fontSize=number('size')+'px';
+    demo.style.letterSpacing=number('spacing')+'px';
+    demo.style.webkitTextStroke=number('strokeWidth')>0
+      ? number('strokeWidth')+'px '+color(state.stroke,'#252019'):'0px';
+    demo.style.textShadow=number('shadowOpacity')>0
+      ? [number('shadowX')+'px',number('shadowY')+'px',number('shadowBlur')+'px',
+         'rgba(0,0,0,'+number('shadowOpacity')/100+')'].join(' ') : 'none';
+  }
+  paint();box.append(demo);
+  const details=node('details'),controls=node('div',undefined,'type-controls');
+  details.append(node('summary','在这条样张上试调'));
+  for(const [name,label,type,initial] of [
+    ['family','字体','select',''],['fill','文字颜色','color','#252019'],['background','背景颜色','color','#efe5d5'],
+    ['size','字号','range'],['spacing','字距','range'],['stroke','描边颜色','color','#252019'],['strokeWidth','描边粗细','range'],
+    ['shadowOpacity','阴影浓度','range'],['shadowBlur','阴影虚化','range'],['shadowX','阴影横移','range'],['shadowY','阴影纵移','range'],
+  ]){
+    const control=node(type==='select'?'select':'input');
+    if(type==='select'){
+      const names=new Set(['',...((data.theme?.fonts||[]).map(f=>f.family)),state.family||'','Microsoft YaHei','PingFang SC','Noto Sans CJK SC']);
+      for(const family of names){const option=node('option',family||'本机无衬线');option.value=family;control.append(option)}
+    }else control.type=type;
+    if(type==='range'){
+      const [min,max,step]=ranges[name];control.min=min;control.max=max;control.step=step;control.value=number(name);
+    }else control.value=state[name]??initial;
+    control.oninput=()=>{state[name]=type==='range'?Number(control.value):control.value;typeTrials[item.id]={...state};paint();persist()};
+    const holder=node('label',label);holder.append(control);controls.append(holder);
+  }
+  details.append(controls);box.append(details);
+}
+function card(item){
+  const box=node('article',undefined,'card');box.id=item.id;
+  if(item.status)box.append(node('span',item.status,'chip'));
+  box.append(node('h3',item.title));
+  for(const [k,label] of [['observation',''],['application','本期用法'],['limits','验证范围']]){
+    if(!item[k])continue;
+    if(label)box.append(node('span',label,'chip'));
+    box.append(node('p',item[k]));
+  }
+  if(item.sample)typeSample(item,box);
+  if(item.media?.length){const group=node('div',undefined,'entry-media');for(const m of item.media)group.append(media(m).figure);box.append(group)}
+  if(item.compare)box.append(compare(item.compare));
+  const controls=node('div',undefined,'buttons jump-list');
+  for(const s of item.sources||[])controls.append(buttons(s.ref+' · '+fmt(s.start),()=>point(s)));
+  for(const id of item.linkIds||[])controls.append(link('看 '+(titles.get(id)||id),'#'+id,'action'));
+  if(controls.childElementCount)box.append(controls);
+  if(item.selectable){
+    const label=node('label');const c=node('input');c.type='checkbox';c.checked=checked.has(item.id);
+    c.onchange=()=>{if(c.checked)checked.add(item.id);else checked.delete(item.id);persist()};
+    label.append(c,' 纳入下一版试听');box.append(label);
+  }
+  return box;
+}
+const titles=new Map();
+for(const entries of Object.values(data.sections))for(const item of entries)titles.set(item.id,item.title);
+for(const [id,label,hint] of data.outline){
+  const section=node('section');section.id=id;section.append(node('h2',label));byId('nav').append(link(label,'#'+id));
+  if(id==='watch'){
+    const refs=node('div',undefined,'grid');
+    for(const ref of data.references)refs.append(reference(ref));section.append(refs);
+    if(data.pendingReferences?.length)section.append(node('p','待补参考 · '+data.pendingReferences.join('、'),'muted'));
+  }
+  if(id==='covers')section.append(link('编辑封面与导出图片','./封面工作台.html','action'));
+  if(id==='motion-entry'&&data.handoffReady)section.append(link('已确认的 Motion 交接记录','./Motion交接.md','action'));
+  const entries=data.sections[id]||[];
+  if(entries.length){const group=node('div',undefined,'grid');for(const item of entries)group.append(card(item));section.append(group)}
+  else section.append(node('p',hint,'muted'));
+  byId('main').append(section);
+}
+const review=node('section');review.id='review';review.append(node('h2','本版审改意见'));
+review.append(node('p','查看版本 '+data.bundleRevision.slice(0,12)+'。可以记录针对哪个镜头、字幕或封面提出修改。','muted'));
+const field=node('textarea');field.setAttribute('aria-label','本版反馈');field.value=choice.notes||'';
+const receipt=()=>({styleRevision:data.styleRevision,bundleRevision:data.bundleRevision,notes:field.value.trim(),selected:[...checked],typeTrials});
+function persist(){try{localStorage.setItem(key,JSON.stringify(receipt()))}catch{}}
+field.addEventListener('input',persist);
+review.append(field,buttons('导出反馈 JSON',()=>{
+  const url=URL.createObjectURL(new Blob([JSON.stringify(receipt(),null,2)],{type:'application/json'}));
+  const a=link('下载',url);a.download='风格反馈-'+data.bundleRevision.slice(0,12)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}));
+byId('main').append(review);
+</script>
+</body>
+</html>

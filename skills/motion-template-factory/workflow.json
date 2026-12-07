@@ -1,0 +1,106 @@
+{
+  "schema": 1,
+  "version": "1.1.0",
+  "purpose": "从参考视频重建可复用的 MotionGit 作者模板；不把视频分析脚本冒充自动审美剪辑器。",
+  "stages": [
+    {
+      "id": "00-intake", "title": "接收对标与固定范围",
+      "outcome": "取得实际视频，确认来源、时钟、目标画幅、真人验证输入及运行能力。",
+      "roles": ["source-video", "source-probe", "brief", "environment"],
+      "checks": [
+        {"id": "source-identities", "methods": ["tool-execution"], "meaning": "真实源文件、摘要、时长、帧率、音轨、时间原点明确"},
+        {"id": "scope-and-inputs", "methods": ["file-inspection"], "meaning": "风格范围、组覆盖、画幅、真人试剪输入与未验证能力明确"},
+        {"id": "toolchain", "methods": ["tool-execution"], "meaning": "实际探测解码、预览、渲染、对齐与音频观察工具；缺口如实记录"}
+      ]
+    },
+    {
+      "id": "01-observe", "title": "完整镜头组与剪辑规律",
+      "outcome": "同一目录支撑观察、参考切片和审核页面；包括普通口播、留白与镜头衔接。",
+      "roles": ["source-map", "group-catalog", "review-page", "reference-clip", "process-frame"],
+      "checks": [
+        {"id": "whole-source", "methods": ["source-playback"], "meaning": "实际浏览所有源片，记录普通口播和动效分布，未看片段不得冒称全片已看"},
+        {"id": "group-purpose", "methods": ["semantic-review"], "meaning": "台词关系、对象、载体、为何此时进入及何时退出有来源例证"},
+        {"id": "motion-sound", "methods": ["source-playback", "sequence-review"], "meaning": "入场、推进、阅读停留、离场和声音分别观察；建议参数不写成实测"},
+        {"id": "catalog-facts", "methods": ["file-inspection", "tool-execution"], "meaning": "原片/片段时间换算、帧图注、身份、变体与合并关系正确"}
+      ]
+    },
+    {
+      "id": "02-pilot", "title": "风格基准与代表组复刻",
+      "outcome": "先验证有代表性的高风险机制，再扩大复刻；默认内部返工，无逐组用户审批。",
+      "roles": ["style-contract", "pilot-contract", "editable-source", "comparison-video", "pilot-review"],
+      "checks": [
+        {"id": "style-identity", "methods": ["sequence-review"], "meaning": "字体真实字节/字形、材质、光影、边框、透视和人物前后关系成立"},
+        {"id": "full-motion", "methods": ["encoded-playback", "sequence-review"], "meaning": "对比完整入场、中段、停留、退出和下一镜交接；不只看落定截图"},
+        {"id": "parameter-change", "methods": ["parameter-execution"], "meaning": "修改文字、数量、素材和事件时点确实改变渲染，已认可风格不漂移"},
+        {"id": "baseline-scope", "methods": ["file-inspection"], "meaning": "冻结源码/参数/素材/预览；内部通过与用户明确认可分开"}
+      ]
+    },
+    {
+      "id": "03-library", "title": "完整动效库与真实输入合同",
+      "outcome": "所选来源组无静默遗漏；逐组保留完整机制并验证重放与换内容，两画幅按声明验证。",
+      "roles": ["library-catalog", "runtime-source", "parameter-contract", "replay-matrix"],
+      "checks": [
+        {"id": "source-coverage", "methods": ["file-inspection"], "meaning": "来源组、变体、运行入口与清单一一对应；归档不算已可调用"},
+        {"id": "real-parameters", "methods": ["parameter-execution"], "meaning": "内容/事件/几何/风格分层，合同每条可替换声明都被真实入口消费"},
+        {"id": "replay-and-change", "methods": ["sequence-review", "encoded-playback"], "meaning": "每组每个声明画幅均有完整重放与改内容视频、当前摘要和实际观察"},
+        {"id": "runtime-paths", "methods": ["tool-execution"], "meaning": "字体、媒体、音效、渲染/暂停/寻址入口、依赖锁和相对路径可复现"}
+      ]
+    },
+    {
+      "id": "04-trial", "title": "新真人口播与内容驱动试剪",
+      "outcome": "独立新输入验证真正替换和按语义选镜；同一份时钟用于人物、字幕、动作与声音。",
+      "roles": ["trial-input", "word-evidence", "material-index", "editorial-plan", "trial-video", "trial-review"],
+      "checks": [
+        {"id": "materials-understood", "methods": ["source-playback", "sequence-review"], "meaning": "实际看过素材及可用区间，真实证据优先于抽象标题或假按钮"},
+        {"id": "semantic-plan", "methods": ["semantic-review"], "meaning": "全文逐段找关系和重点，先查现有组再选，普通字幕不算独立强调"},
+        {"id": "word-timing", "methods": ["listening"], "meaning": "本期真实语音核对关键短语、否定、数字与答案，未用平均分字或能量假称词级"},
+        {"id": "presenter-replacement", "methods": ["encoded-frame-review", "sequence-review"], "meaning": "真人换人、同帧蒙版、脸手与媒体载体保持正确；不复制旧遮罩"},
+        {"id": "trial-continuity", "methods": ["encoded-playback"], "meaning": "完整表达段中人物→图形/媒体→回人物、章节与声音衔接成立"}
+      ]
+    },
+    {
+      "id": "05-encoded", "title": "当前成片与声画验收",
+      "outcome": "全部声明画幅实际编码、烧字幕、看完整动作并连续观看试听。",
+      "roles": ["final-video", "final-review", "audio-mix", "layout-matrix"],
+      "checks": [
+        {"id": "semantic-emphasis", "methods": ["encoded-frame-review"], "meaning": "重点前/首个可读/收定帧可见且对应台词，不抢答案，素材和字幕完整"},
+        {"id": "native-layouts", "methods": ["encoded-frame-review", "sequence-review"], "meaning": "横竖分别构图，保留载体、人物比例、连线、透视和材质层"},
+        {"id": "encoded-dynamics", "methods": ["encoded-playback"], "meaning": "实际成片连续看动作过程、跨镜接力、停留、接缝和尾帧"},
+        {"id": "final-listening", "methods": ["listening"], "meaning": "实际试听人声、FX、连续BGM及接缝；题材合适、音效跟可见动作"},
+        {"id": "voice-integrity", "methods": ["tool-execution"], "meaning": "完整解码，音轨非零、共同时间原点、未加速/删词/截尾，编码与混音依据相符"}
+      ]
+    },
+    {
+      "id": "06-package", "title": "MotionGit 作者包封装",
+      "outcome": "使用真实可信工具 scan/pack/inspect，交付含源码和真实运行合同的 .motion。",
+      "roles": ["motion-package", "packaging-report", "portable-source", "asset-license-index"],
+      "checks": [
+        {"id": "author-content", "methods": ["file-inspection"], "meaning": "方法与本期内容分开，来源/完整样片/私人人物/凭据不塞运行核心"},
+        {"id": "manifest-runtime", "methods": ["tool-execution"], "meaning": "实际 manifest 引用、参数、运行入口、依赖锁、资源清单与完整性吻合"},
+        {"id": "packaging-tools", "methods": ["tool-execution"], "meaning": "记录工具实际来源、版本、摘要、三条命令和退出码，不自造成功日志"},
+        {"id": "reproducible-package", "methods": ["tool-execution"], "meaning": "包摘要、版本、许可、支持环境及未验证范围明确；静态检查不冒充效果认可"}
+      ]
+    },
+    {
+      "id": "07-cleanroom", "title": "仅从包出发的独立复用",
+      "outcome": "新目录只给 .motion 与第二份新输入，从公开入口完成新视频，切断作者目录依赖。",
+      "roles": ["cleanroom-input", "cleanroom-source", "cleanroom-video", "cleanroom-review", "layout-matrix"],
+      "checks": [
+        {"id": "entry-only", "methods": ["tool-execution"], "meaning": "只从待发包解出作者源；没有回读原工程、隐式缓存或复制旧通过"},
+        {"id": "new-input-and-capacity", "methods": ["parameter-execution"], "meaning": "第二份新输入、默认/短长文/项数变化/含空格与迁移路径实际验证"},
+        {"id": "cleanroom-viewing", "methods": ["encoded-playback"], "meaning": "每个声明画幅的新内容实际成片观看，图形与人物内容不是旧样片"},
+        {"id": "cleanroom-listening", "methods": ["listening"], "meaning": "第二份原声与新事件混音真实试听，声音不依赖旧工程"}
+      ]
+    },
+    {
+      "id": "08-release", "title": "封版、交付与错误回流",
+      "outcome": "锁定通过独立复用的同一包；保存唯一版本入口、明确认可范围与剩余限制。",
+      "roles": ["release-package", "release-receipt", "handoff-guide", "feedback-ledger"],
+      "checks": [
+        {"id": "release-identity", "methods": ["file-inspection", "tool-execution"], "meaning": "交付包与独立试用包同一摘要，源码和版本可恢复，无个人下载凭据"},
+        {"id": "verified-scope", "methods": ["file-inspection"], "meaning": "用户认可、内部验收、单组/新内容/真人/声音/画幅分别列实际范围"},
+        {"id": "feedback-and-resume", "methods": ["file-inspection"], "meaning": "修正写到适用层级和可执行合同，旧版保留，下一次上传可按同一入口继续"}
+      ]
+    }
+  ]
+}

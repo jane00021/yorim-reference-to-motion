@@ -1,0 +1,4 @@
+interface:
+  display_name: "对标视频风格工作台"
+  short_description: "从对标视频拆解到可审核的风格 HTML、封面工作台和三十秒试剪"
+  default_prompt: "用 $reference-style-workbench 拆解我提供的对标视频，先交可审核的风格面板。"

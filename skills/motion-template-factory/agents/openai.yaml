@@ -1,0 +1,6 @@
+interface:
+  display_name: "对标视频 → Motion 模板工厂"
+  short_description: "按有证据的状态机提炼完整动效组、换真人试剪，并封装可独立复用的 motion 模板"
+  default_prompt: "使用 $motion-template-factory 从我提供的对标视频制作可复用的 .motion 模板，读取项目状态后从首个未通过节点自动继续。"
+policy:
+  allow_implicit_invocation: true
